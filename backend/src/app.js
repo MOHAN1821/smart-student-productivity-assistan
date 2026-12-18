@@ -33,6 +33,16 @@ app.use(
 app.use(express.json({ limit: '10kb' }));
 if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));
 
+// Friendly response for the bare URL, so visitors do not see a 404.
+app.get('/', (_req, res) => {
+  res.json({
+    success: true,
+    name: 'Smart Student Productivity Assistant API',
+    health: '/api/health',
+    docs: 'https://github.com/MOHAN1821/smart-student-productivity-assistan#api-reference',
+  });
+});
+
 app.get('/api/health', (_req, res) => {
   res.json({ success: true, status: 'ok', time: new Date().toISOString() });
 });

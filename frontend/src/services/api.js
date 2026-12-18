@@ -10,7 +10,7 @@ export const TOKEN_KEY = 'ssp_token';
  */
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
-  timeout: 15000,
+  timeout: 70000, // Render free tier can take ~50s to wake up
 });
 
 api.interceptors.request.use((config) => {
@@ -37,7 +37,7 @@ api.interceptors.response.use(
 export const getErrorMessage = (error) => {
   if (error.response?.data?.message) return error.response.data.message;
   if (error.code === 'ECONNABORTED') return 'The server took too long to respond.';
-  if (error.request && !error.response) return 'Cannot reach the server. Is the backend running?';
+  if (error.request && !error.response) return 'Cannot reach the server. If it was idle, wait a minute and try again.';
   return error.message || 'Something went wrong';
 };
 

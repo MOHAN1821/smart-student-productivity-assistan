@@ -21,7 +21,7 @@ services:
       - key: JWT_SECRET
         sync: false
       - key: CLIENT_URL
-        value: http://localhost:5173
+        value: https://ssp-frontend-yvdt.onrender.com,http://localhost:5173
 
   # React frontend as a free static site
   - type: web

@@ -2,8 +2,10 @@
 
 A full-stack MERN application that helps college students manage academic tasks, deadlines, study sessions and productivity.
 
-> **Live demo:** _add your deployed frontend URL here_
-> **API:** _add your deployed backend URL here_
+> **Live demo:** https://ssp-frontend-yvdt.onrender.com
+> **API health check:** https://ssp-backend-dflp.onrender.com/api/health
+>
+> Hosted on Render free tier: the first request after idle can take ~50 seconds while the API wakes up.
 
 ---
 
@@ -157,6 +159,8 @@ BASE_URL=https://your-api.onrender.com npm run smoke   # deployed
 ```
 It registers two throwaway users and checks: validation errors, duplicate email (409), wrong password (401), missing/invalid token (401), all CRUD operations, search, filters (priority, overdue), sorting, planner date-range query, toggle, dashboard statistics, profile update, **and that user B cannot read, update or delete user A's tasks**. It cleans up the tasks it created.
 
+**Results (19 Dec 2026):** 39 passed, 0 failed, both locally and against the deployed API (`https://ssp-backend-dflp.onrender.com`).
+
 ### Manual test checklist
 _Fill in the results after you run them._
 
@@ -178,7 +182,7 @@ _Fill in the results after you run them._
 
 ## Deployment
 
-**Backend → Render (Web Service)**
+**Backend → Render (Web Service)** — this repo deploys both services from [`render.yaml`](render.yaml) (Render Blueprint).
 - Root directory: `backend` · Build: `npm install` · Start: `npm start`
 - Env vars: `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`, `NODE_ENV=production`, `CLIENT_URL=https://<your-frontend>.vercel.app`
 
@@ -206,7 +210,17 @@ _Copy 3–5 genuine entries from the log here: prompt, what Code0 did, how you v
 
 ## Screenshots
 
-_Add screenshots from your running app to `docs/screenshots/` and link them here (login, dashboard light + dark, tasks, planner, profile, mobile)._
+| Login | Dashboard |
+|---|---|
+| ![Login](docs/screenshots/login.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+
+| Tasks (search, filter, sort) | Study Planner |
+|---|---|
+| ![Tasks](docs/screenshots/tasks.png) | ![Planner](docs/screenshots/planner.png) |
+
+| Dark mode | Mobile |
+|---|---|
+| ![Dark mode](docs/screenshots/dark-mode.png) | ![Mobile](docs/screenshots/mobile.png) |
 
 ## Author
 
