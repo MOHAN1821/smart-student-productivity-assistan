@@ -22,3 +22,18 @@ services:
         sync: false
       - key: CLIENT_URL
         value: http://localhost:5173
+
+  # React frontend as a free static site
+  - type: web
+    name: ssp-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        value: https://ssp-backend-dflp.onrender.com/api
