@@ -1,0 +1,52 @@
+
+> smoke
+> npm --prefix backend run smoke
+
+
+> ssp-backend@1.0.0 smoke
+> node scripts/smokeTest.js
+
+Smoke testing http://127.0.0.1:5000/api
+
+  PASS  health check returns 200
+  PASS  register rejects invalid input (400)
+  PASS  register user A (201)
+  PASS  register response hides password
+  PASS  duplicate email rejected (409)
+  PASS  login with wrong password rejected (401)
+  PASS  login user A (case-insensitive email)
+  PASS  /auth/me without token rejected (401)
+  PASS  /auth/me with bad token rejected (401)
+  PASS  /auth/me returns user A
+  PASS  register user B
+  PASS  create task without title rejected (400)
+  PASS  create task with invalid priority rejected (400)
+  PASS  create "DBMS assignment" (201)
+  PASS  create "Read OS chapter 4" (201)
+  PASS  create "Old lab record" (201)
+  PASS  create "DSA revision" (201)
+  PASS  list returns 4 tasks for user A
+  PASS  search "dbms" finds 1 task
+  PASS  filter priority=High finds 1 task
+  PASS  filter overdue finds 1 task
+  PASS  sort by priority puts High first
+  PASS  sort by due date puts overdue task first
+  PASS  planner query (type=study, date range) finds 1 session
+  PASS  update task
+  PASS  toggle marks task completed
+  PASS  stats: total=4 completed=1 pending=3 overdue=1 productivity=25
+  PASS  stats: today tasks = 2
+  PASS  user B sees 0 tasks
+  PASS  user B cannot read user A task (404)
+  PASS  user B cannot update user A task (404)
+  PASS  user B cannot delete user A task (404)
+  PASS  invalid id rejected (400)
+  PASS  update profile name
+  PASS  empty name rejected (400)
+  PASS  delete "DBMS assignment"
+  PASS  delete "Read OS chapter 4"
+  PASS  delete "Old lab record"
+  PASS  delete "DSA revision"
+
+39 passed, 0 failed
+Note: the two smoke-test users remain in the database; delete them in Atlas if you like.
