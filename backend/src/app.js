@@ -16,9 +16,14 @@ app.set('trust proxy', 1);
 app.use(helmet());
 
 // CORS: only the frontend origin(s) listed in CLIENT_URL may call the API.
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
-  .split(',')
-  .map((o) => o.trim().replace(/\/$/, ''));
+// The deployed frontend and local dev are always allowed; CLIENT_URL can add more (comma-separated).
+const DEFAULT_ORIGINS = ['https://ssp-frontend-yvdt.onrender.com', 'http://localhost:5173'];
+const allowedOrigins = [
+  ...DEFAULT_ORIGINS,
+  ...(process.env.CLIENT_URL || '').split(','),
+]
+  .map((o) => o.trim().replace(/\/$/, ''))
+  .filter(Boolean);
 
 app.use(
   cors({
