@@ -215,17 +215,21 @@ _Copy 3–5 genuine entries from the log here: prompt, what Code0 did, how you v
 
 ## Screenshots
 
-| Login | Dashboard |
-|---|---|
-| ![Login](docs/screenshots/login.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+Taken from the live deployment (dark mode).
 
-| Tasks (search, filter, sort) | Study Planner |
-|---|---|
-| ![Tasks](docs/screenshots/tasks.png) | ![Planner](docs/screenshots/planner.png) |
+**Dashboard** – stat cards, productivity %, charts and today's tasks
+![Dashboard](docs/screenshots/dashboard.png)
+![Dashboard charts](docs/screenshots/dashboard-charts.png)
 
-| Dark mode | Mobile |
-|---|---|
-| ![Dark mode](docs/screenshots/dark-mode.png) | ![Mobile](docs/screenshots/mobile.png) |
+**Tasks** – search, filter by status / priority / category, sort, edit and delete
+![Tasks](docs/screenshots/tasks.png)
+
+**Study Planner** – weekly overview, selected-day schedule and upcoming deadlines (second image: after completing a task)
+![Study Planner](docs/screenshots/planner.png)
+![Study Planner after completing a task](docs/screenshots/planner-completed.png)
+
+**Profile** – view and update name, email, join date, logout
+![Profile](docs/screenshots/profile.png)
 
 ## Author
 
