@@ -4,12 +4,14 @@ export const TOKEN_KEY = 'ssp_token';
 
 /**
  * One Axios instance for the whole app.
- * - baseURL comes from VITE_API_URL (frontend/.env)
+ * - baseURL is /api by default (override with VITE_API_URL in frontend/.env)
  * - the request interceptor attaches the JWT to every call
  * - the response interceptor reports 401s so the app can log the user out
  */
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  // Same server serves the app and the API, so a relative path works everywhere.
+  // In development Vite proxies /api to the backend (see vite.config.js).
+  baseURL: import.meta.env.VITE_API_URL || '/api',
   timeout: 70000, // Render free tier can take ~50s to wake up
 });
 

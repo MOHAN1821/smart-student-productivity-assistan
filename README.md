@@ -2,10 +2,10 @@
 
 A full-stack MERN application that helps college students manage academic tasks, deadlines, study sessions and productivity.
 
-> **Live demo:** https://ssp-frontend-yvdt.onrender.com
+> **Live demo:** https://ssp-backend-dflp.onrender.com
 > **API health check:** https://ssp-backend-dflp.onrender.com/api/health
 >
-> Hosted on Render free tier: the first request after idle can take ~50 seconds while the API wakes up.
+> Frontend and API are served by one Render web service (free tier): the first request after idle can take ~50 seconds while it wakes up.
 
 ---
 
@@ -104,7 +104,7 @@ All endpoints are prefixed with `/api`. 🔒 = requires `Authorization: Bearer <
 - Every task query includes `user: req.user._id`. Accessing another user's task returns **404**, so ids can't be probed.
 - Only whitelisted fields can be written (no mass assignment of `user`, `completedAt`, ...).
 - Input validated twice: in the React forms (fast feedback) and with express-validator on the server (source of truth).
-- `helmet` security headers, CORS limited to `CLIENT_URL`, 10 kB JSON body limit, rate limit on `/auth/login` and `/auth/register`.
+- `helmet` security headers, frontend served from the same origin as the API (CORS only allows the local dev server and optional `CLIENT_URL`), Content-Security-Policy, 10 kB JSON body limit, rate limit on `/auth/login` and `/auth/register`.
 - Login returns one generic message for wrong email or password.
 
 ## Getting started (local)
@@ -130,9 +130,10 @@ npm run dev                 # http://localhost:5000/api/health
 ```bash
 cd frontend
 npm install
-cp .env.example .env        # VITE_API_URL=http://localhost:5000/api
-npm run dev                 # http://localhost:5173
+npm run dev                 # http://localhost:5173 (/api is proxied to the backend)
 ```
+
+Or from the project root: `npm run backend` and `npm run frontend` (two terminals). To test the production setup locally: `npm run build` then `npm start` and open http://localhost:5000.
 
 ### Environment variables
 
@@ -143,8 +144,8 @@ npm run dev                 # http://localhost:5173
 | backend/.env | `MONGO_URI` | Atlas connection string (**secret**) |
 | backend/.env | `JWT_SECRET` | long random string (**secret**) |
 | backend/.env | `JWT_EXPIRES_IN` | `7d` |
-| backend/.env | `CLIENT_URL` | `http://localhost:5173` (comma-separate several origins) |
-| frontend/.env | `VITE_API_URL` | `http://localhost:5000/api` |
+| backend/.env | `CLIENT_URL` | optional: extra allowed origins if the frontend is hosted elsewhere |
+| frontend/.env | `VITE_API_URL` | optional: only if the API is on another server (default `/api`) |
 
 `.env` files are git-ignored. Never commit real secrets.
 
@@ -182,16 +183,20 @@ _Fill in the results after you run them._
 
 ## Deployment
 
-**Backend → Render (Web Service)** — this repo deploys both services from [`render.yaml`](render.yaml) (Render Blueprint).
-- Root directory: `backend` · Build: `npm install` · Start: `npm start`
-- Env vars: `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`, `NODE_ENV=production`, `CLIENT_URL=https://<your-frontend>.vercel.app`
+The whole app runs as **one Render web service**: Express serves the API under `/api` and the built React app for every other path. Same origin means no CORS configuration and a single URL.
 
-**Frontend → Vercel**
-- Root directory: `frontend` · Framework: Vite · Output: `dist`
-- Env var: `VITE_API_URL=https://<your-backend>.onrender.com/api`
-- `frontend/vercel.json` rewrites all paths to `index.html` so React Router deep links work.
+Configured in [`render.yaml`](render.yaml) (Render Blueprint):
+
+| Setting | Value |
+|---------|-------|
+| Build command | `npm run build` (installs backend + frontend, builds React into `frontend/dist`) |
+| Start command | `npm start` (starts Express, which serves `frontend/dist`) |
+| Health check | `/api/health` (also reports whether MongoDB is connected) |
+| Env vars | `MONGO_URI`, `JWT_SECRET` (entered in the Render dashboard), `JWT_EXPIRES_IN=7d`, `NODE_ENV=production` |
 
 In Atlas Network Access allow `0.0.0.0/0` (Render has no fixed IP on the free tier).
+
+If MongoDB is unreachable the server **does not crash**: it keeps retrying every 10 s, API calls return `503`, and `/api/health` shows `"database":"disconnected"` with the reason.
 
 ## Known limitations
 

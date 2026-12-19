@@ -1,10 +1,12 @@
 {
   "name": "smart-student-productivity-assistant",
   "private": true,
-  "description": "Shortcuts so commands can be run from the project root",
+  "description": "Smart Student Productivity Assistant - run commands from the project root",
   "scripts": {
     "backend": "npm --prefix backend run dev",
     "frontend": "npm --prefix frontend run dev",
-    "smoke": "npm --prefix backend run smoke"
+    "smoke": "npm --prefix backend run smoke",
+    "build": "npm install --prefix backend && npm install --prefix frontend --include=dev && npm run build --prefix frontend",
+    "start": "npm start --prefix backend"
   }
 }

@@ -5,15 +5,16 @@ import connectDB from './config/db.js';
 const PORT = process.env.PORT || 5000;
 
 if (!process.env.JWT_SECRET) {
-  console.error('JWT_SECRET is not set. Copy .env.example to .env and fill it in.');
-  process.exit(1);
+  console.error('WARNING: JWT_SECRET is not set. Login and registration will fail until it is configured.');
 }
 
-const start = async () => {
-  await connectDB();
-  app.listen(PORT, () => {
-    console.log(`API running on http://localhost:${PORT}`);
-  });
-};
+// Start listening first so the platform health check passes, then connect to MongoDB
+// (connectDB retries on failure instead of crashing the process).
+app.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`);
+});
 
-start();
+connectDB();
+
+// Log unexpected errors instead of silently dying.
+process.on('unhandledRejection', (err) => console.error('Unhandled rejection:', err));
