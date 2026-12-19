@@ -8,7 +8,8 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "smoke": "node scripts/smokeTest.js",
-    "build": "npm install && npm install --prefix ../frontend --include=dev && npm run build --prefix ../frontend"
+    "build": "npm install",
+    "postinstall": "node scripts/buildFrontend.js"
   },
   "engines": {
     "node": ">=18"
