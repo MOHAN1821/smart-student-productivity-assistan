@@ -198,6 +198,17 @@ In Atlas Network Access allow `0.0.0.0/0` (Render has no fixed IP on the free ti
 
 If MongoDB is unreachable the server **does not crash**: it keeps retrying every 10 s, API calls return `503`, and `/api/health` shows `"database":"disconnected"` with the reason.
 
+## Future improvements
+
+Suggested during the Code0 architecture review (Activity 1):
+
+- Service layer between controllers and Mongoose models, so business logic can be unit-tested without a database.
+- Pagination (`page`, `limit`) for `GET /api/tasks`.
+- Compound index `{ user, status, dueDate }` for the overdue filter; combine the dashboard count queries into one aggregation.
+- Shared frontend data-fetching hooks (`useTasks`, `useStats`) to remove per-page duplication.
+- Short-lived access tokens with an HttpOnly refresh-token cookie; bcrypt cost 12.
+- Gradual TypeScript for shared shapes (Task, User, API responses).
+
 ## Known limitations
 
 - Free Render instances sleep when idle; the first request can take ~30–50 s.
@@ -211,7 +222,22 @@ If MongoDB is unreachable the server **does not crash**: it keeps retrying every
 
 Code0 (VS Code extension) was used during development. The full log is in [`docs/CODE0_LOG.md`](docs/CODE0_LOG.md).
 
-_Copy 3–5 genuine entries from the log here: prompt, what Code0 did, how you verified it, outcome._
+### Activity 1 – Architecture analysis and request-flow review (19 Dec 2026)
+
+- **Prompt:** "Analyze this MERN project (backend/src and frontend/src). Explain how a request flows from a React page to MongoDB and suggest structural improvements."
+- **What Code0 did:** read the backend and frontend source, traced *create task* end to end (React page → `useTaskActions` → `taskService` → Axios with Bearer JWT → `protect` → express-validator → `taskController` → Mongoose → MongoDB → JSON → toast/reload), listed strengths, and proposed 14 improvements.
+- **My verification:** checked each claim against the code. The flow, middleware order, ownership filtering and rate-limit/bcrypt details were correct; it over-counted the dashboard queries (said 8, the code runs 7). Flow confirmed by the smoke test (39/39 passing locally and on Render).
+- **Outcome:** architecture confirmed; suggestions recorded under *Future improvements*. No code changes.
+
+### Activity 2 – Security review of authentication (19 Dec 2026)
+
+- **Prompt:** "Review backend/src/middleware/auth.js, controllers/authController.js and models/User.js for security issues in password hashing, JWT handling and user data isolation."
+- **What Code0 did:** ran its Security Reviewer agent and reported 12 findings (3 "Critical", 6 "High", 3 Medium/Low).
+- **My verification:** checked every finding in the code and with small Node test scripts. **Confirmed:** HS512 tokens signed with the same secret were accepted; bcrypt truncates passwords after 72 bytes; lowercase `bearer` was rejected. **False positives:** duplicate-registration race (unique index + 409 handler already exist), password leaking from `/auth/me` (`select:false` + `toJSON`), logout on failed login (already excluded), 500 on malformed id, password bypass via updates (no such code path).
+- **Fixes applied:** pinned JWT to HS256 on sign and verify, case-insensitive Bearer scheme, password max 72 chars.
+- **Verified after fix:** HS512 token → 401, `bearer` → 200, 73-char password → 400; existing tokens unaffected. Full details in [`docs/CODE0_LOG.md`](docs/CODE0_LOG.md).
+
+_Activity 3 to be added after the next Code0 session._
 
 ## Screenshots
 
