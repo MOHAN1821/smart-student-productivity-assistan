@@ -7,6 +7,7 @@ services:
     runtime: node
     plan: free
     region: singapore
+    rootDir: backend
     buildCommand: npm run build
     startCommand: npm start
     healthCheckPath: /api/health
