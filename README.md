@@ -163,23 +163,23 @@ It registers two throwaway users and checks: validation errors, duplicate email 
 **Results (19 Dec 2026):** 39 passed, 0 failed, both locally and against the deployed API (`https://ssp-backend-dflp.onrender.com`).
 
 ### Manual test checklist
-_Fill in the results after you run them._
+Results as of 20 Dec 2026. “API” rows are proven by `npm run smoke` (39/39 locally and on Render); “live site” rows by the screenshots below.
 
 | # | Scenario | Expected | Result |
 |---|----------|----------|--------|
-| 1 | Register with mismatched passwords | Inline error, no request | |
-| 2 | Register a new account | Redirect to dashboard, toast | |
-| 3 | Refresh page while logged in | Stay logged in | |
-| 4 | Open `/dashboard` in a private window | Redirect to `/login` | |
-| 5 | Create task with empty title | "Title is required" | |
-| 6 | Create, edit, complete, delete a task | Lists, counts and charts update | |
-| 7 | Search + filter + sort on Tasks page | Correct results / order | |
-| 8 | Task with past due date | Red "Overdue" badge, counted on dashboard | |
-| 9 | Add study session in Planner | Appears on the chosen day, sorted by time | |
-| 10 | Update name on Profile | Name updates in header | |
-| 11 | Logout | Confirmation, then redirect to login | |
-| 12 | Mobile width (~390px) | Sidebar becomes drawer, layout readable | |
-| 13 | Toggle dark mode, reload | Theme persists | |
+| 1 | Register with mismatched passwords | Inline error, no request | Not yet checked in UI (server rule tested by smoke test) |
+| 2 | Register a new account | Redirect to dashboard, toast | ✅ Live site: account created, dashboard shown (screenshots) |
+| 3 | Refresh page while logged in | Stay logged in | Not yet checked |
+| 4 | Open `/dashboard` in a private window | Redirect to `/login` | ✅ API: requests without a token return 401 (smoke test) |
+| 5 | Create task with empty title | "Title is required" | ✅ API: 400 “Title is required” (smoke test) |
+| 6 | Create, edit, complete, delete a task | Lists, counts and charts update | ✅ Create + complete on live site (screenshots); update/toggle/delete via API (smoke test) |
+| 7 | Search + filter + sort on Tasks page | Correct results / order | ✅ API: search, priority filter, overdue filter, sort (smoke test) |
+| 8 | Task with past due date | Red "Overdue" badge, counted on dashboard | ✅ API: overdue filter and dashboard count (smoke test) |
+| 9 | Add study session in Planner | Appears on the chosen day, sorted by time | Planner week view, today list and deadlines on live site (screenshots); study-session query via API (smoke test) |
+| 10 | Update name on Profile | Name updates in header | ✅ API: name update + empty-name 400 (smoke test) |
+| 11 | Logout | Confirmation, then redirect to login | Not yet checked |
+| 12 | Mobile width (~390px) | Sidebar becomes drawer, layout readable | Not yet checked |
+| 13 | Toggle dark mode, reload | Theme persists | ✅ Dark mode on live site (screenshots); persistence not yet checked |
 
 ## Deployment
 
@@ -266,5 +266,5 @@ Taken from the live deployment (dark mode).
 
 ## Author
 
-_Your name · email · GitHub · LinkedIn_
+**Chappati Mohan** · chappatimohan@gmail.com · [GitHub: MOHAN1821](https://github.com/MOHAN1821)
 # smart-student-productivity-assistan
