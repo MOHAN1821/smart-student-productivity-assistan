@@ -237,7 +237,14 @@ Code0 (VS Code extension) was used during development. The full log is in [`docs
 - **Fixes applied:** pinned JWT to HS256 on sign and verify, case-insensitive Bearer scheme, password max 72 chars.
 - **Verified after fix:** HS512 token → 401, `bearer` → 200, 73-char password → 400; existing tokens unaffected. Full details in [`docs/CODE0_LOG.md`](docs/CODE0_LOG.md).
 
-_Activity 3 to be added after the next Code0 session._
+### Activity 3 – Mongoose 8 → 9 upgrade review (20 Dec 2026)
+
+- **Prompt:** "I upgraded Mongoose from 8 to 9 and the app crashed on register. Check backend/src for code that breaks in Mongoose 9 (middleware next(), query options) and explain the fixes."
+- **What Code0 did:** searched and read the models, controllers, config and validators. It claimed the async `pre('save')` hook must call `next()` in Mongoose 9 and proposed adding it back; it confirmed the other queries/options are compatible.
+- **My verification:** Mongoose 9.13.6's own types show pre-save hooks receive `opts`, not `next`. A runtime test of Code0's version threw **`TypeError: next is not a function`** (the original crash); the current version hashed the password correctly. Smoke test: 39/39.
+- **Outcome:** rejected the main suggestion (it would have reintroduced the bug), kept the existing fix, accepted the compatibility check for the rest.
+
+**Summary of AI use:** across three sessions Code0 helped map the architecture, surfaced two real security issues (fixed), and checked Mongoose compatibility. Every answer was verified against the code, tests and package types; incorrect suggestions (5 security false positives and the `next()` advice) were documented and not applied.
 
 ## Screenshots
 

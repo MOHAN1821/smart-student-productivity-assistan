@@ -67,19 +67,26 @@ Save a screenshot of each Code0 conversation in `docs/screenshots/code0-N.png`.
 
 ---
 
-## Activity 3 – (title)
+## Activity 3 – Mongoose 8 → 9 upgrade review (Code0 answer rejected after testing)
 
-- **Date:**
-- **Goal:**
+- **Date:** 20 December 2026
+- **Background:** after upgrading Mongoose 8 → 9 (to clear critical `npm audit` warnings), registration crashed. The crash was fixed on 19 Dec by removing `next` from the async `pre('save')` hook and replacing `{ new: true }` with `{ returnDocument: 'after' }`; the smoke test then passed 39/39. This activity asked Code0 to review the upgrade independently.
 - **Prompt given to Code0 (exact):**
 
   ```
-  
+  I upgraded Mongoose from 8 to 9 and the app crashed on register. Check backend/src for code that breaks in Mongoose 9 (middleware next(), query options) and explain the fixes.
   ```
 
-- **Files Code0 inspected / changed:**
-- **What Code0 suggested or generated:**
-- **What I reviewed, accepted, rejected or changed myself (and why):**
+- **What Code0 did:** searched `backend/src` for `next(`, `.pre(`, query helpers and options; read `User.js`, `authController.js`, `userController.js`, `taskController.js`, `config/db.js`, validators and `package.json`. No code changes.
+- **What Code0 concluded:**
+  1. The current hook `pre('save', async function () { ... })` is the bug, because "in Mongoose 9 async middleware must explicitly call `next()`"; it proposed adding `next` back and calling it in both branches.
+  2. `findByIdAndUpdate` with `{ returnDocument: 'after', runValidators: true }`, `select('+password')`, `countDocuments`/`deleteOne`/`findOne`/`findById`, and `mongoose.connect()` options are all compatible with Mongoose 9.
 - **How I verified it:**
-- **Outcome:**
-- **Screenshot:** `docs/screenshots/code0-3.png`
+  - Mongoose 9.13.6 type definitions (`node_modules/mongoose/types/middlewares.d.ts`): `PreSaveMiddlewareFunction` is `(this, opts: SaveOptions) => void | Promise<void>`. The first argument is the **save options**, not `next`.
+  - Runtime test with Mongoose 9.13.6, running the save hooks the way Mongoose does (`schema.s.hooks.execPre('save', doc, [options])`):
+    - Code0's version (with `next`) → **`TypeError: next is not a function`**, which is the exact register crash.
+    - Current version (async, no `next`) → **OK, password hashed**.
+  - Smoke test with the current code: 39/39 passing locally and against the deployed API (register, login, profile update included).
+  - Point 2 checked against the code: correct.
+- **Outcome:** **Rejected Code0's main recommendation** — it described Mongoose 9 backwards and would have reintroduced the crash. Kept the existing fix. Accepted its confirmation that the remaining queries and options are Mongoose 9 compatible. Lesson: verify AI advice about library versions against the installed package's own types and a quick test.
+- **Screenshot:** `docs/screenshots/code0-3.png` (add if available)
